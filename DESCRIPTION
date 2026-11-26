@@ -1,0 +1,34 @@
+Package: RGraphSpaceExperiment
+Title: Spatial Graphs for SingleCellExperiment Objects
+Version: 0.1.0
+Authors@R: 
+    c(person("Sysbiolab Team", role = "ctb"),
+    person("Mauro", "Castro", role = c("aut", "cre"),
+      email = "mauro.a.castro@gmail.com",
+      comment = c(ORCID = "0000-0003-4942-8131")))
+Description: Extends 'SingleCellExperiment' with the 'RGraphSpace' graph
+    interface, enabling single-cell and spatial omics data to be analyzed
+    and visualized as graphs in space. 'GraphSpaceExperiment' objects can
+    be created from 'SingleCellExperiment', 'SpatialExperiment', or
+    'SpatialFeatureExperiment' objects, using spatial coordinates or reduced
+    dimensions to define node positions. Cell geometries and tissue images
+    are preserved as part of the graph representation. The resulting object
+    supports both standard Bioconductor methods and the 'RGraphSpace'
+    interface to 'ggplot2', allowing gene expression and cell-level metadata
+    to be mapped directly to node aesthetics. Cells and graph nodes remain
+    aligned during subsetting, reordering, and renaming, while node features
+    are accessed directly from an assay rather than duplicated in the graph
+    representation.
+License: Artistic-2.0
+URL: https://github.com/sysbiolab/RGraphSpaceExperiment
+BugReports: https://github.com/sysbiolab/RGraphSpaceExperiment/issues
+biocViews: Software, SingleCell, Spatial, Network, Visualization
+Encoding: UTF-8
+Depends: R (>= 4.5), methods, RGraphSpace (>= 1.5.8)
+Imports: SummarizedExperiment, SingleCellExperiment, SpatialExperiment,
+        S4Vectors, BiocGenerics, rlang, utils
+Suggests: knitr, rmarkdown, BiocStyle, Matrix, testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.1

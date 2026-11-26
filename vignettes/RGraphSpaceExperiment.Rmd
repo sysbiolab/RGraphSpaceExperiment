@@ -1,0 +1,193 @@
+---
+title: "Getting started with RGraphSpaceExperiment"
+author: "Sysbiolab Team"
+date: "`r Sys.Date()`"
+output: BiocStyle::html_document
+vignette: >
+  %\VignetteIndexEntry{Getting started with RGraphSpaceExperiment}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
+  fig.width = 5, fig.height = 4, fig.align = "center")
+```
+
+# Introduction
+
+A `GraphSpaceExperiment` is a `r Biocpkg("SingleCellExperiment")` with a
+spatial graph from `r CRANpkg("RGraphSpace")`: its cells are the nodes of a
+graph, placed in a coordinate space and, optionally, over an image.
+
+The object works with Bioconductor methods (assays, `colData()`, subsetting)
+and with *RGraphSpace* functions (normalization, cropping, physical units).
+It also links Bioconductor data to *ggplot2*: `ggplot()` takes the object
+itself, and any layer can use genes from an assay, cell data from
+`colData()` and graph attributes by name, with no data frame to build first.
+Cells and graph nodes stay aligned when either side is subset or reordered.
+
+This vignette introduces the class. For graph layouts, images and plotting
+options, see the
+[RGraphSpace tutorials](https://sysbiolab.github.io/RGraphSpace/).
+
+```{r packages, message = FALSE}
+library(RGraphSpaceExperiment)
+library(SpatialExperiment)
+```
+
+# Building a GraphSpaceExperiment
+
+## From a GraphSpace
+
+We start from `gs_image_toy`, a small `GraphSpace` object from *RGraphSpace*:
+five nodes and four edges, drawn over an embedded image. Its node coordinates
+are pixel indices of the image.
+
+```{r toy}
+# Load the toy GraphSpace object
+data("gs_image_toy")
+gs_image_toy
+```
+
+To use it as single-cell data, each node becomes a cell. We add a small
+expression matrix (genes in rows, cells in columns) and build the
+`GraphSpaceExperiment`.
+
+```{r build, message = FALSE}
+# Gene counts for the five nodes, stored as a sparse matrix
+counts <- rbind(GeneA = 1:5, GeneB = 5:1, GeneC = 3)
+colnames(counts) <- paste0("n", 1:5)
+counts <- Matrix::Matrix(counts, sparse = TRUE)
+
+# Attach the counts to the nodes as features
+gs_fdata(gs_image_toy) <- counts
+
+# Create the GraphSpaceExperiment and add cell data
+gse <- GraphSpaceExperiment(gs_image_toy)
+gse$cell_type <- c("T cell", "T cell", "B cell", "Tumour", "B cell")
+gse
+```
+
+## From Bioconductor objects
+
+A `GraphSpaceExperiment` can also be created from a `SingleCellExperiment`.
+Node coordinates are read from a reduced dimension, and edges, which are
+optional, from a cell-cell graph stored in `colPairs()`.
+
+```{r from-sce, message = FALSE}
+# Node coordinates of the toy object, as a matrix
+xy <- gs_coords(gs_image_toy)
+
+# Create a SingleCellExperiment
+sce <- SingleCellExperiment(
+  assays = list(counts = counts),
+  reducedDims = list(coords = xy))
+
+# Create the GraphSpaceExperiment;
+# no graph is given, so no edges
+GraphSpaceExperiment(sce)
+```
+
+From a `SpatialExperiment`, coordinates are read from `spatialCoords()`,
+and the low-resolution image is imported when present (see `image_id`).
+
+```{r from-spe, message = FALSE}
+# Create a SpatialExperiment
+spe <- SpatialExperiment(
+  assays = list(counts = counts),
+  spatialCoords = xy)
+
+# Create the GraphSpaceExperiment
+GraphSpaceExperiment(spe)
+```
+
+# What the object adds
+
+The display of `gse`, built from `gs_image_toy`, has two parts. The first
+is the usual `SingleCellExperiment`: assays, cell data in `colData()`, gene
+data in `rowData()`. The lines starting with `+` describe what the
+`GraphSpaceExperiment` adds:
+
+- **a graph**, whose nodes are the cells and whose edges link them;
+- **node coordinates**, here in image pixels;
+- **an image**, aligned with the coordinates;
+- **a feature source**, the assay read when genes are used in plots.
+
+Bioconductor methods work on the first part, and *RGraphSpace* functions on
+the second. Both sides stay aligned: subsetting cells also subsets the graph.
+
+```{r sides}
+# Bioconductor side
+assay(gse, "counts")
+
+# GraphSpace side
+gs_coords(gse)
+```
+
+# Physical units
+
+Coordinates often have a physical meaning. Here, we assume one image pixel
+is `0.5` micrometers. The unit is metadata: it does not change the
+coordinates, and it is kept through normalization and cropping.
+
+```{r units}
+# Set the pixel size: one pixel is 0.5 micrometers
+gs_coords_unit(gse) <- c(um = 0.5)
+
+# Width and height of the area covered by the cells, in micrometers
+gs_coords_extent(gse, unit = "um")
+```
+
+# Plotting with *ggplot2*
+
+We normalize the coordinates to the image, which places the graph in a
+`[0, 1]` space, and plot it with `ggplot()`. Genes and cell data are used
+by name as aesthetics: `GeneA` below is read from the `counts` assay, and
+`cell_type`, in the cropped plot, from `colData()`. The scale bar uses the
+physical unit.
+
+```{r plot, message = FALSE}
+# Normalize the coordinates to the image, with a margin
+gse <- normalizeGraphSpace(gse, mar = 0.1)
+
+# Image, edges, nodes filled by a gene, and a scale bar
+ggplot(gse) +
+  annotation_gspace_image(gse) +
+  geom_edgespace() +
+  geom_nodespace(aes(fill = GeneA)) +
+  annotation_gspace_scalebar() +
+  theme_gspace_coords(is_norm = TRUE)
+```
+
+# Cropping
+
+Cropping zooms into a region of the graph space. Cells outside the region
+are removed, on both sides of the object, and the scale bar adapts to the
+smaller area.
+
+```{r crop, message = FALSE}
+# Crop gse; keep the cells inside a region of the normalized space
+gse_crop <- cropGraphSpace(gse, xmin = 0.3, xmax = 0.8,
+  ymin = 0.3, ymax = 0.8)
+
+# Same plot for the cropped region, nodes filled by cell type
+ggplot(gse_crop) +
+  annotation_gspace_image(gse_crop) +
+  geom_edgespace() +
+  geom_nodespace(aes(fill = cell_type)) +
+  annotation_gspace_scalebar() +
+  theme_gspace_coords(is_norm = TRUE)
+```
+
+# Citation
+
+* Carazza-Kessler et al. RGraphSpace: Rendering graphs as coherent spatial
+objects in ggplot2. *Journal of Open Source Software* 11(126):11209, 2026.
+doi: 10.21105/joss.11209
+
+# Session information
+
+```{r session}
+sessionInfo()
+```
