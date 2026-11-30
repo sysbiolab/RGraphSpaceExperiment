@@ -2,6 +2,8 @@
 
 S3method(.DollarNames,GraphSpaceExperiment)
 export(GraphSpaceExperiment)
+export(lrExpression)
+export(lrExpressionPlot)
 exportClasses(GraphSpaceExperiment)
 exportMethods("[")
 exportMethods("[<-")
@@ -43,4 +45,5 @@ importFrom(SummarizedExperiment,
   assays,
   colData
 )
+importFrom(rlang,.data)
 importFrom(utils,.DollarNames)

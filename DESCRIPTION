@@ -1,6 +1,6 @@
 Package: RGraphSpaceExperiment
 Title: Spatial Graphs for SingleCellExperiment Objects
-Version: 0.1.0
+Version: 0.1.1
 Authors@R: 
     c(person("Sysbiolab Team", role = "ctb"),
     person("Mauro", "Castro", role = c("aut", "cre"),
@@ -26,8 +26,8 @@ biocViews: Software, SingleCell, Spatial, Network, Visualization
 Encoding: UTF-8
 Depends: R (>= 4.5), methods, RGraphSpace (>= 1.5.8)
 Imports: SummarizedExperiment, SingleCellExperiment, SpatialExperiment,
-        S4Vectors, BiocGenerics, rlang, utils
-Suggests: knitr, rmarkdown, BiocStyle, Matrix, testthat (>= 3.0.0)
+    S4Vectors, BiocGenerics, Matrix, ggplot2, rlang, utils
+Suggests: knitr, rmarkdown, BiocStyle, testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
