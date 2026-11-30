@@ -1,6 +1,6 @@
 Package: RGraphSpaceExperiment
 Title: Spatial Graphs for SingleCellExperiment Objects
-Version: 0.1.1
+Version: 0.1.2
 Authors@R: 
     c(person("Sysbiolab Team", role = "ctb"),
     person("Mauro", "Castro", role = c("aut", "cre"),

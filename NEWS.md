@@ -1,7 +1,7 @@
 
-# RGraphSpaceExperiment 0.1.1
+# RGraphSpaceExperiment 0.1.2
 
-* New functions to summarize and plot ligand-receptor expression
+* New functions to summarize ligand-receptor expression
 
 # RGraphSpaceExperiment 0.1.0
 

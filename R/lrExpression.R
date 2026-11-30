@@ -223,7 +223,7 @@ lrExpressionPlot <- function(res, level = c("pair", "pathway"),
     labels = .lr_percent) +
     ggplot2::scale_colour_manual(name = NULL,
       values = c(Ligand = "#D55E00", Receptor = "#0072B2")) +
-    ggplot2::labs(x = "Cells expressing",
+    ggplot2::labs(x = "Cells expressing\n(% of all cells)",
       y = if (level == "pair") "LR pair" else "Pathway (best LR pair)") +
     ggplot2::theme_bw()
 }
@@ -259,9 +259,9 @@ lrExpressionPlot <- function(res, level = c("pair", "pathway"),
     ggplot2::geom_point(ggplot2::aes(size = .data$pct, colour = .data$pct)) +
     ggplot2::facet_wrap(~ side, scales = "free_y") +
     ggplot2::scale_size_area(max_size = 6, labels = .lr_percent,
-      name = "Cells expressing") +
+      name = "Cells expressing\n(% of the group)") +
     ggplot2::scale_colour_viridis_c(labels = .lr_percent, guide = "legend",
-      name = "Cells expressing") +
+      name = "Cells expressing\n(% of the group)") +
     ggplot2::labs(x = NULL, y = if (level == "pathway") "Pathway") +
     ggplot2::theme_bw() +
     ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 45,

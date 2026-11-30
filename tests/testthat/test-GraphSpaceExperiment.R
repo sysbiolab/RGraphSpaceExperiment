@@ -64,3 +64,18 @@ test_that("GraphSpaceExperiment(gs) moves node payloads to colData", {
   expect_identical(gse$grp, rep(c("A", "B"), 5))
   expect_equal(ncol(gs_subset_nodes(gse, score > 5)), 5)
 })
+
+test_that("lrExpression() counts expressing cells, overall and per group", {
+  counts <- rbind(L1 = c(1, 1, 0, 0), R1 = c(1, 1, 1, 0),
+    R2 = c(0, 1, 1, 0))
+  colnames(counts) <- paste0("c", 1:4)
+  sce <- SingleCellExperiment::SingleCellExperiment(
+    assays = list(counts = counts))
+  sce$grp <- c("A", "A", "B", "B")
+  lr <- data.frame(ligand = c("L1", "L1"), receptor = c("R1", "R1_R2"))
+  res <- lrExpression(sce, lr, group = "grp")
+  expect_equal(res$n_lig, c(2, 2))
+  expect_equal(res$n_rec, c(3, 2))  # complex: least expressed subunit
+  expect_equal(res$group_lig[1, ], c(A = 1, B = 0))
+  expect_s3_class(lrExpressionPlot(res, view = "group"), "ggplot")
+})
