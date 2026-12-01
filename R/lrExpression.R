@@ -221,7 +221,7 @@ lrExpressionPlot <- function(res, level = c("pair", "pathway"),
   }
   p + ggplot2::scale_x_sqrt(limits = c(0, NA), breaks = .lr_breaks,
     labels = .lr_percent) +
-    ggplot2::scale_colour_manual(name = NULL,
+    ggplot2::scale_colour_manual(name = "LR pair",
       values = c(Ligand = "#D55E00", Receptor = "#0072B2")) +
     ggplot2::labs(x = "Cells expressing\n(% of all cells)",
       y = if (level == "pair") "LR pair" else "Pathway (best LR pair)") +
