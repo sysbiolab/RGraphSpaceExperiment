@@ -187,7 +187,7 @@ lrExpressionPlot <- function(res, level = c("pair", "pathway"),
   res <- res[keep, , drop = FALSE]
   if (nrow(res) == 0) rlang::abort("No LR pairs to show.")
   
-  # Rows: LR pairs, or pathways shown by their best LR pair
+  # Rows: LR pairs, or pathways shown by their top LR pair
   res <- res[order(res$pct_pair, decreasing = TRUE), , drop = FALSE]
   if (level == "pair") {
     res$row <- paste(res$ligand, "-", res$receptor)
@@ -207,7 +207,7 @@ lrExpressionPlot <- function(res, level = c("pair", "pathway"),
 #-------------------------------------------------------------------------------
 # Ligand and receptor shares of each row, joined by a line
 .plot_lr_overall <- function(res, rows, threshold, level) {
-  # One LR pair per row (the first, i.e. the best, for pathways)
+  # One LR pair per row (the first, i.e. the top, for pathways)
   res <- res[!duplicated(res$row), , drop = FALSE]
   df <- data.frame(
     row = factor(rep(res$row, 2), levels = rev(rows)),
@@ -224,7 +224,7 @@ lrExpressionPlot <- function(res, level = c("pair", "pathway"),
     ggplot2::scale_colour_manual(name = "LR pair",
       values = c(Ligand = "#D55E00", Receptor = "#0072B2")) +
     ggplot2::labs(x = "Cells expressing\n(% of all cells)",
-      y = if (level == "pair") "LR pair" else "Pathway (best LR pair)") +
+      y = if (level == "pair") "LR pair" else "Pathway (top LR pair)") +
     ggplot2::facet_wrap(~"Ligand and receptor") +
     ggplot2::theme_bw()
 }
