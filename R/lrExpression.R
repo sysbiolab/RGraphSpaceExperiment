@@ -225,6 +225,7 @@ lrExpressionPlot <- function(res, level = c("pair", "pathway"),
       values = c(Ligand = "#D55E00", Receptor = "#0072B2")) +
     ggplot2::labs(x = "Cells expressing\n(% of all cells)",
       y = if (level == "pair") "LR pair" else "Pathway (best LR pair)") +
+    ggplot2::facet_wrap(~"Ligand and receptor") +
     ggplot2::theme_bw()
 }
 
@@ -250,8 +251,8 @@ lrExpressionPlot <- function(res, level = c("pair", "pathway"),
       pct = as.vector(shares), side = side)
   }
   df <- rbind(
-    side_data(res$ligand, res$group_lig, "Ligand (senders)"),
-    side_data(res$receptor, res$group_rec, "Receptor (receivers)"))
+    side_data(res$ligand, res$group_lig, "Ligand"),
+    side_data(res$receptor, res$group_rec, "Receptor"))
   df$row <- factor(df$row, levels = rev(unique(df$row)))
   df$group <- factor(df$group, levels = groups)
   
