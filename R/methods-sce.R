@@ -35,6 +35,19 @@ NULL
 #' @export
 setMethod("[", c("GraphSpaceExperiment", "ANY", "ANY", "ANY"),
   function(x, i, j, ..., drop = TRUE) {
+    # Clearer errors for indices that SingleCellExperiment rejects anyway
+    if ((!missing(i) && is.language(i)) || (!missing(j) && is.language(j))) {
+      rlang::abort(c(
+        "`[` on a GraphSpaceExperiment doesn't accept quoted predicates.",
+        "i" = "Use `gs_subset_nodes()` or `gs_subset_edges()`."))
+    }
+    if (!missing(i) && is.character(i) && !any(i %in% rownames(x)) &&
+        all(i %in% colnames(x))) {
+      rlang::abort(c(
+        "Node names were given as gene (row) indices.",
+        "i" = paste("In a GraphSpaceExperiment, cells (nodes) are columns:",
+          "use `x[, j]` or `gs_subset_nodes()`.")))
+    }
     .gse_sync(callNextMethod())
   })
 

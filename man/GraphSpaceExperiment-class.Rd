@@ -28,6 +28,39 @@ geometries) in the graph. On construction, geometries found in
 \code{colData()} go to the graph, and the node payloads of a
 \code{GraphSpace} go to \code{colData()}.
 }
+\section{Subsetting}{
+
+As a Bioconductor container, a \code{GraphSpaceExperiment} follows the
+\code{SingleCellExperiment} layout in \code{[}: genes are rows and cells
+(nodes) are columns. In a \code{GraphSpace}, \code{[} selects nodes and
+edges instead:
+\tabular{lll}{
+\strong{Subsetting tasks} \tab \strong{GraphSpace} \tab
+\strong{GraphSpaceExperiment} \cr
+By nodes/cells \tab \code{gs[i, ]} \tab \code{gse[, j]} \cr
+By genes \tab not available \tab \code{gse[i, ]} \cr
+By edges \tab \code{gs[, j]} \tab not available \cr
+}
+\code{gs_subset_nodes()} and \code{gs_subset_edges()} work the same way
+on both classes, and accept unquoted predicates.
+}
+
+\section{Accessing}{
+
+In a \code{GraphSpaceExperiment}, as in Bioconductor, \code{$} and
+\code{[[} read the cell data in \code{colData()}; node attributes, kept
+in the graph, are read with \code{gs_vertex_attr()}:
+\tabular{lll}{
+\strong{Accessing tasks} \tab \strong{GraphSpace} \tab
+\strong{GraphSpaceExperiment} \cr
+Node/cell names \tab \code{rownames(gs)} \tab \code{colnames(gse)} \cr
+Node/cell data \tab \code{gs$name}, \code{gs[["name"]]} \tab
+\code{gse$name}, \code{gse[["name"]]} \cr
+Node attributes \tab \code{gs$nodeSize} \tab
+\code{gs_vertex_attr(gse, "nodeSize")} \cr
+}
+}
+
 \seealso{
 \code{\link{GraphSpaceExperiment}}
 }

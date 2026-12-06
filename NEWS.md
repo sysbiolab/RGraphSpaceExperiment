@@ -1,4 +1,8 @@
 
+# RGraphSpaceExperiment 0.1.3
+
+* Improved subsetting compatibility with Bioconductor
+
 # RGraphSpaceExperiment 0.1.2
 
 * New functions to summarize ligand-receptor expression

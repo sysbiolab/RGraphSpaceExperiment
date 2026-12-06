@@ -18,6 +18,10 @@ test_that("GraphSpaceExperiment() aligns cells and nodes", {
 test_that("subsetting cells subsets the nodes", {
   gse <- make_gse()[, c("c5", "c2")]
   expect_identical(gs_vertex_attr(gse, "name"), c("c5", "c2"))
+  # Clearer errors for cell names as genes, and for expressions
+  expect_error(make_gse()[c("c5", "c2"), ], "as gene")
+  expect_error(make_gse()[quote(x > 5), ], "quoted predicates")
+  expect_error(make_gse()[, quote(x > 5)], "quoted predicates")
 })
 
 test_that("removing nodes removes the cells", {

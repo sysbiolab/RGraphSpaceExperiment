@@ -1,6 +1,6 @@
 Package: RGraphSpaceExperiment
 Title: Spatial Graphs for SingleCellExperiment Objects
-Version: 0.1.2
+Version: 0.1.3
 Authors@R: 
     c(person("Sysbiolab Team", role = "ctb"),
     person("Mauro", "Castro", role = c("aut", "cre"),
@@ -31,4 +31,4 @@ Suggests: knitr, rmarkdown, BiocStyle, testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
